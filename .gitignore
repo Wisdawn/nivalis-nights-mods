@@ -1,0 +1,22 @@
+# Build outputs
+bin/
+obj/
+*.dll
+*.pdb
+*.deps.json
+*.nupkg
+*.zip
+
+# Local machine overrides (contains local game install path)
+Directory.Build.props
+*.user
+*.suo
+.vs/
+.vscode/
+
+# Logs and local configs
+*.log
+*.cfg
+*.bak
+.DS_Store
+Thumbs.db
