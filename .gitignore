@@ -12,11 +12,32 @@ Directory.Build.props
 *.user
 *.suo
 .vs/
+
+# Environment & secrets
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+*.publishsettings
+credentials.json
+
+# Editors & IDE
 .vscode/
+.idea/
+.obsidian/
+/.claude/
+*.swp
+*.swo
+*~
 
 # Logs and local configs
 *.log
 *.cfg
 *.bak
+*.tmp
+temp/
+
+# OS metadata
 .DS_Store
 Thumbs.db
