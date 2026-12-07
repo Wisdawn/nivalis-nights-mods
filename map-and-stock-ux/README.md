@@ -1,9 +1,3 @@
----
-authored_by: tool-ux
-completed_at: "2026-12-06T21:56:27.3575364Z"
-authority_basis: "User-directed docs-only upload pilot, S1; source-based README revision"
----
-
 # Map & Stock - UX Enhancements
 
 **Start a new Market search without switching tabs by hand.** This optional search addon for **[Map & Stock](https://www.nexusmods.com/nivalisnights/mods/84)** in *Nivalis Nights* adds a fresh-search shortcut and click-to-clear.

@@ -1,9 +1,3 @@
----
-authored_by: tool-ux
-completed_at: "2026-12-06T21:58:28.3326286Z"
-authority_basis: "User-authorized documentation pilot, 2026-12-06; compatibility patch README rewrite"
----
-
 # Map & Stock - Compatibility Patch
 
 **A targeted runtime workaround for Map & Stock's `ObjectTag.get_HashCode()` error.** This companion plugin for *Nivalis Nights* is intended for the market-data loading problem associated with that error, not every cause of a loading hang.

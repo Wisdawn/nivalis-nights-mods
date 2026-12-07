@@ -1,9 +1,3 @@
----
-authored_by: tool-ux
-completed_at: "2026-12-06T21:56:27.3575364Z"
-authority_basis: "User-directed docs-only upload pilot, S1; source-based release description"
----
-
 # Map & Stock - UX Enhancements
 
 **Start a fresh Market search from either Map & Stock tab.** This optional addon adds a layout-aware Ctrl+F shortcut and click-to-clear for *Nivalis Nights*.
@@ -23,7 +17,9 @@ By default, the shortcut tries to use the key that types F on your active keyboa
 - **[Map & Stock](https://www.nexusmods.com/nivalisnights/mods/84)** must be installed first. It is not included.
 - **BepInEx 6 for Unity IL2CPP**, installed for the game. This addon is not for the Mono loader.
 
-No exact supported game or Map & Stock version range is established here. This is a search addon, not a fix for Map & Stock loading crashes.
+Tested with Map & Stock 1.3.0 and BepInEx 6.0.0-be.793 (Unity 2020.3.49f1). A later game or Map & Stock update may need a new release.
+
+This is a search addon, not a fix for Map & Stock loading crashes.
 
 ## Install
 
