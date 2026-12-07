@@ -1,8 +1,10 @@
 # Map & Stock - Compatibility Patch
 
+Version 1.0.0.
+
 ## Summary
 
-A targeted runtime workaround for Map & Stock's `ObjectTag.get_HashCode()` error in *Nivalis Nights*. Intended for the market-data loading problem associated with that error, not every cause of a loading hang.
+Fixes Map & Stock's endless "Loading market data..." screen caused by MissingMethodException: Nivalis.InventorySystem.ObjectTag.get_HashCode() (game Update #10 and later). If your hang has another cause, this patch will not help.
 
 ## Requirements
 
@@ -11,17 +13,19 @@ A targeted runtime workaround for Map & Stock's `ObjectTag.get_HashCode()` error
 
 Tested in-game with Map & Stock 1.3.0 and BepInEx 6.0.0-be.793 (Unity 2020.3.49f1). A later game or Map & Stock update may need a new release.
 
+Can be installed together with Map & Stock - UX Enhancements; they change different parts of Map & Stock.
+
 ## Install and use
 
 1. If BepInEx is not installed, set up its Unity IL2CPP loader, run the game once, then close it. Install Map & Stock using its own instructions.
 2. With the game closed, extract `MapAndStockCompatPatch.dll` into `BepInEx\plugins\MapAndStockCompatPatch\` inside your game installation. Create that folder if needed.
-3. Launch the game, load your game, and open Map & Stock as usual. The patch runs at startup; there is no separate patch window, activation key or added search control.
+3. Launch the game, load a save, and open Map & Stock as usual. The patch runs at startup; there is no separate patch window, activation key or added search control.
 
-The final path is `BepInEx\plugins\MapAndStockCompatPatch\MapAndStockCompatPatch.dll`, relative to the game installation. Install only one copy. Keep the included `LICENSE` for reference; do not install `.pdb`, `.deps.json`, game DLLs or BepInEx DLLs from build output.
+The final path is BepInEx\plugins\MapAndStockCompatPatch\MapAndStockCompatPatch.dll. Install only one copy.
 
 ## What it changes
 
-The patch redirects Map & Stock's `GameData.ItemInfo` call to `TagsOf` to a replacement that uses tag `InstanceID` values. The change is applied in memory; it does not overwrite Map & Stock's DLL.
+In memory only, it replaces Map & Stock's broken tag lookup with a working one. Map & Stock's files are not changed.
 
 At startup, it checks Map & Stock's assembly for the old `ObjectTag.get_HashCode()` reference in `GameData.TagsOf`. If that reference is absent, it skips the patch. If the inspection fails, it attempts to apply the patch as a fallback. This check is not a promise of compatibility with every future release.
 

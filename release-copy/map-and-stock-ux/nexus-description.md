@@ -1,16 +1,18 @@
 # Map & Stock - UX Enhancements
 
+Version 1.0.0.
+
 **Start a fresh Market search from either Map & Stock tab.** This optional addon adds a layout-aware Ctrl+F shortcut and click-to-clear for *Nivalis Nights*.
 
 **Both actions discard the current search text.** They are for starting over, not resuming an existing query.
 
 ## What it does
 
-- With Map & Stock open, **Ctrl+F** switches to Market if necessary, clears the query, refreshes the results and focuses search without cycling categories.
+- With Map & Stock open, **Ctrl+F** switches to Market if necessary, clears the query, refreshes the results and puts the cursor in the search box, without changing the category.
 - **Left-clicking a populated search box** clears the query immediately and refreshes the results.
 - Each feature can be disabled independently. The shortcut key can be changed.
 
-By default, the shortcut tries to use the key that types F on your active keyboard layout. If detection fails, it falls back to physical F. A manual override selects a physical Unity Input System key.
+By default, the shortcut tries to use the key that types F on your active keyboard layout. If detection fails, it falls back to physical F. You can also set a fixed key under Settings below.
 
 ## Requirements
 
@@ -18,6 +20,8 @@ By default, the shortcut tries to use the key that types F on your active keyboa
 - **BepInEx 6 for Unity IL2CPP**, installed for the game. This addon is not for the Mono loader.
 
 Tested in-game with Map & Stock 1.3.0 and BepInEx 6.0.0-be.793 (Unity 2020.3.49f1). A later game or Map & Stock update may need a new release.
+
+Can be installed together with Map & Stock - Compatibility Patch; they change different parts of Map & Stock.
 
 This is a search addon, not a fix for Map & Stock loading crashes.
 
@@ -37,7 +41,7 @@ To start over with the mouse, left-click the populated Market search box. To kee
 
 ## Settings
 
-After the first launch, close the game. In `BepInEx\config\`, open the file ending in `.nivalis.mapandstock.ux.cfg`. Edit the **[Search]** section and restart the game.
+After the first launch, close the game, then open BepInEx\config\wisdawn.nivalis.mapandstock.ux.cfg. Edit the **[Search]** section and restart the game.
 
 | Setting | Default | What to change |
 |---|---|---|
@@ -49,7 +53,7 @@ Invalid key names fall back to `Auto` with a warning in the BepInEx log. Setting
 
 ## Compatibility and help
 
-- **Use one search addon at a time:** Market Search patches the same search methods. Avoid installing both; their combined behavior has not been verified.
+- **Use one search addon at a time:** Market Search also changes Map & Stock's search, and using both together is untested.
 - **Shortcut not working?** Open Map & Stock first, check that the shortcut is enabled, and try `SearchKey = F` with a restart.
 - **No effect?** Check that Map & Stock is installed and look in the BepInEx log for this addon's load message or a `did not patch` warning. Missing or renamed Map & Stock members can prevent patching.
 - **Footer shows the wrong key?** With a manual override, the footer may still say `Ctrl+F`. Use your configured key instead.

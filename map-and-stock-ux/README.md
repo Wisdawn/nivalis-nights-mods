@@ -26,7 +26,7 @@ Both features are enabled by default. If you want to edit existing queries by cl
 
 ## Configuration
 
-After the first launch, close the game. In `BepInEx\config\`, open the file whose name ends in `.nivalis.mapandstock.ux.cfg` and edit the **[Search]** section. Restart the game to apply changes.
+After the first launch, close the game, then open BepInEx\config\wisdawn.nivalis.mapandstock.ux.cfg and edit the **[Search]** section. Restart the game to apply changes.
 
 | Setting | Default | Effect |
 |---|---|---|
@@ -38,7 +38,7 @@ Invalid key names fall back to `Auto` and produce a warning in the BepInEx log. 
 
 ## Compatibility and troubleshooting
 
-- **Use one search addon at a time.** Market Search patches the same Map & Stock search methods. Avoid installing it alongside this addon; combined behavior has not been verified.
+- **Use one search addon at a time:** Market Search also changes Map & Stock's search, and using both together is untested.
 - **Shortcut does nothing:** open Map & Stock first, check that `EnableFreshSearchShortcut` is `true`, and try `SearchKey = F` as a physical-key override. Restart after editing the config.
 - **Clicking erases text you wanted to keep:** set `EnableClickToClear = false` and restart.
 - **No search changes after installation:** confirm Map & Stock is installed and check the BepInEx log for this addon's load message or a `did not patch` warning. Renamed or missing Map & Stock members can prevent patching; this addon is not a loading-crash fix.
