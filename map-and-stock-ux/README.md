@@ -44,7 +44,7 @@ Invalid key names fall back to `Auto` and produce a warning in the BepInEx log. 
 - **No search changes after installation:** confirm Map & Stock is installed and check the BepInEx log for this addon's load message or a `did not patch` warning. Renamed or missing Map & Stock members can prevent patching; this addon is not a loading-crash fix.
 - **Using a key override:** the Market footer may still say `Ctrl+F`; follow your configured key, not that hint.
 
-No exact game or Map & Stock version compatibility range is established here. An upstream update may require a new addon release.
+Tested in-game with Map & Stock 1.3.0 and BepInEx 6.0.0-be.793 (Unity 2020.3.49f1). A later game or Map & Stock update may need a new release.
 
 ## Uninstall
 

@@ -17,7 +17,7 @@ See each mod's README for usage, configuration, troubleshooting and removal.
 
 When packaging a release archive, include `LICENSE` alongside the mod DLL. Do not ship `.pdb`, `.deps.json`, or any game or BepInEx DLL.
 
-Tested with Map & Stock 1.3.0 and BepInEx 6.0.0-be.793 (Unity 2020.3.49f1). A later game or Map & Stock update may need a new release.
+Tested in-game with Map & Stock 1.3.0 and BepInEx 6.0.0-be.793 (Unity 2020.3.49f1). A later game or Map & Stock update may need a new release.
 
 ## Building Locally
 See each mod's README for source-build instructions. Both projects target `net6.0` and need an SDK that supports it. Building is not required to install a release DLL.

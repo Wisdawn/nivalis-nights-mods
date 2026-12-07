@@ -17,7 +17,7 @@ By default, the shortcut tries to use the key that types F on your active keyboa
 - **[Map & Stock](https://www.nexusmods.com/nivalisnights/mods/84)** must be installed first. It is not included.
 - **BepInEx 6 for Unity IL2CPP**, installed for the game. This addon is not for the Mono loader.
 
-Tested with Map & Stock 1.3.0 and BepInEx 6.0.0-be.793 (Unity 2020.3.49f1). A later game or Map & Stock update may need a new release.
+Tested in-game with Map & Stock 1.3.0 and BepInEx 6.0.0-be.793 (Unity 2020.3.49f1). A later game or Map & Stock update may need a new release.
 
 This is a search addon, not a fix for Map & Stock loading crashes.
 

@@ -9,7 +9,7 @@ A targeted runtime workaround for Map & Stock's `ObjectTag.get_HashCode()` error
 - **[Map & Stock](https://www.nexusmods.com/nivalisnights/mods/84)**, installed first. This patch is a companion, not a replacement.
 - **[BepInEx 6](https://github.com/BepInEx/BepInEx) for Unity IL2CPP, Windows x64**, set up for the game.
 
-Tested with Map & Stock 1.3.0 and BepInEx 6.0.0-be.793 (Unity 2020.3.49f1). A later game or Map & Stock update may need a new release.
+Tested in-game with Map & Stock 1.3.0 and BepInEx 6.0.0-be.793 (Unity 2020.3.49f1). A later game or Map & Stock update may need a new release.
 
 ## Install and use
 

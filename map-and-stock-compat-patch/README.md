@@ -4,6 +4,8 @@
 
 **Requires [Map & Stock](https://www.nexusmods.com/nivalisnights/mods/84) and BepInEx 6 for Unity IL2CPP (Windows x64).** It does not replace Map & Stock or add search controls.
 
+Tested in-game with Map & Stock 1.3.0 and BepInEx 6.0.0-be.793 (Unity 2020.3.49f1). A later game or Map & Stock update may need a new release.
+
 ## Install
 
 1. Install the game's [BepInEx 6](https://github.com/BepInEx/BepInEx) Unity IL2CPP loader if needed. Run the game once, then close it.
