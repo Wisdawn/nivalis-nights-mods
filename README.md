@@ -3,8 +3,8 @@
 Companion plugins for *Nivalis Nights*, using BepInEx's Unity IL2CPP loader.
 
 ## Mods
-- **map-and-stock-compat-patch** - Fixes Map & Stock's endless "Loading market data..." screen caused by the ObjectTag.get_HashCode() error (game Update #10 and later). Skips itself if Map & Stock no longer contains the broken call.
-- **map-and-stock-ux** - Optional: press Ctrl+F from either Map & Stock tab to start a new Market search, or click the search box to clear it. The key can be changed.
+- **[map-and-stock-compat-patch](map-and-stock-compat-patch/)** - Fixes Map & Stock's endless "Loading market data..." screen caused by the ObjectTag.get_HashCode() error (game Update #10 and later). Skips itself if Map & Stock no longer contains the broken call.
+- **[map-and-stock-ux](map-and-stock-ux/)** - Optional: press Ctrl+F from either Map & Stock tab to start a new Market search, or click the search box to clear it. The key can be changed.
 
 See each mod's README for usage, configuration, troubleshooting and removal.
 
@@ -12,7 +12,7 @@ See each mod's README for usage, configuration, troubleshooting and removal.
 **[Map & Stock](https://www.nexusmods.com/nivalisnights/mods/84) is a hard dependency** — install it first.
 
 1. Install [BepInEx 6](https://github.com/BepInEx/BepInEx) for Unity IL2CPP (Windows x64) following its instructions. Run the game once, then close it.
-2. Copy only the mod DLL; do not copy .deps.json, .pdb, or any game or BepInEx DLL.
+2. Copy only the mod DLL into its own folder: `BepInEx\plugins\MapAndStockCompatPatch\MapAndStockCompatPatch.dll` and/or `BepInEx\plugins\MapAndStockUX\MapAndStockUX.dll`. Do not copy .deps.json, .pdb, or any game or BepInEx DLL.
 3. Launch the game.
 
 Tested in-game with Map & Stock 1.3.0 and BepInEx 6.0.0-be.793 (Unity 2020.3.49f1). A later game or Map & Stock update may need a new release.
