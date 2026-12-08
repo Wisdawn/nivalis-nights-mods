@@ -26,4 +26,5 @@ When packaging a release archive, include `LICENSE` alongside the mod DLL. Do no
 These are unofficial, community-made mods. They are **not affiliated with or endorsed by** the developers of *Nivalis Nights* or the author of Map & Stock (RNGKZK). Use at your own risk.
 
 ## License
-MIT. See [LICENSE](LICENSE) for the full license and copyright notice. Preserve that file when packaging a release.
+
+Version 1.0.0 (git tag `v1.0.0`) was released under the MIT License and stays available under MIT, permanently, to everyone. From version 1.0.1 on, this code is licensed under the PolyForm Noncommercial License 1.0.0 with an additional permission for platform creator rewards and voluntary tips. See [LICENSE](LICENSE), and keep it with every copy, including release archives.
