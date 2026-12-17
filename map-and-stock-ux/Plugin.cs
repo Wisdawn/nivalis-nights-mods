@@ -1,13 +1,17 @@
 using System;
+using System.Collections.Generic;
 using System.Reflection;
+using System.Text;
 using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
 using BepInEx.Unity.IL2CPP;
 using HarmonyLib;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
+using UnityEngine.UI;
 
 namespace MapAndStockUX;
 
@@ -18,11 +22,12 @@ public sealed class Plugin : BasePlugin
 {
     public const string Guid = "wisdawn.nivalis.mapandstock.ux";
     public const string Name = "Map & Stock UX Enhancements";
-    public const string Version = "1.0.0";
+    public const string Version = "1.1.0";
 
     public override void Load()
     {
         SearchUX.Log = Log;
+        HeaderLayoutFix.Log = Log;
 
         var freshSearch = Config.Bind(
             "Search",
@@ -41,6 +46,18 @@ public sealed class Plugin : BasePlugin
             "SearchKey",
             "Auto",
             "Key paired with Ctrl for fresh search. 'Auto' detects whichever physical key types 'F' on your active keyboard layout (QWERTY, Workman, Dvorak, Colemak, AZERTY, etc.), falling back to physical F. Set a Unity InputSystem Key name (e.g. F, U) to override.");
+
+        var headerFixCfg = Config.Bind(
+            "Visual",
+            "EnableHeaderLayoutFix",
+            true,
+            "Replaces Map & Stock's gold TitleBar ornament (the sliced 9S_TitleFrame sprite whose angled end-caps overlap the Market ITEM label, Trade Map route and vendor headers) with a flat accent band - the same fallback style the parent uses when its title sprite is unavailable. All label positions stay as the parent built them. Set false to see the unmodified ornaments.");
+
+        var hideUnnamedCfg = Config.Bind(
+            "Visual",
+            "HideUnnamedItems",
+            true,
+            "Hides Market entries whose display name is blank (the game ships a few ItemType entries with an empty Name; Map & Stock shows them as nameless rows at the top of the list). Removal happens in memory before the table, chip counts and summary are built. Set false to show them again.");
 
         string rawKey = searchKeyCfg.Value?.Trim();
         if (string.IsNullOrEmpty(rawKey) || string.Equals(rawKey, "Auto", StringComparison.OrdinalIgnoreCase))
@@ -62,38 +79,95 @@ public sealed class Plugin : BasePlugin
 
         SearchUX.EnableFreshSearch = freshSearch.Value;
         SearchUX.EnableClickToClear = clickToClear.Value;
-
-        if (!SearchUX.EnableFreshSearch && !SearchUX.EnableClickToClear)
-        {
-            Log.LogInfo($"Map & Stock UX Enhancements {Version} loaded (all features disabled in config).");
-            return;
-        }
-
-        if (!SearchUX.Bind(out var why))
-        {
-            Log.LogWarning("Map & Stock UX Enhancements did not patch: " + why);
-            return;
-        }
+        HeaderLayoutFix.Log = Log;
+        HeaderLayoutFix.Enabled = headerFixCfg.Value;
+        UnnamedItemsFilter.Log = Log;
+        UnnamedItemsFilter.Enabled = hideUnnamedCfg.Value;
 
         var harmony = new Harmony(Guid);
-        if (SearchUX.EnableFreshSearch)
+        string searchStatus;
+        bool searchActive = SearchUX.EnableFreshSearch || SearchUX.EnableClickToClear;
+
+        if (!searchActive)
         {
-            harmony.Patch(SearchUX.Tick, postfix: new HarmonyMethod(typeof(SearchUX), nameof(SearchUX.AfterTick)));
-            harmony.Patch(SearchUX.MarketUpdate, prefix: new HarmonyMethod(typeof(SearchUX), nameof(SearchUX.BeforeMarketUpdate)));
-            if (SearchUX.UpdateFooter != null)
-                harmony.Patch(SearchUX.UpdateFooter, postfix: new HarmonyMethod(typeof(SearchUX), nameof(SearchUX.AfterFooter)));
-            if (SearchUX.NextCategory != null)
-                harmony.Patch(SearchUX.NextCategory, prefix: new HarmonyMethod(typeof(SearchUX), nameof(SearchUX.BlockCategoryWhileSearching)));
+            searchStatus = "disabled in config";
+        }
+        else if (!SearchUX.Bind(out var why))
+        {
+            searchStatus = "did not patch: " + why;
+            Log.LogWarning("Map & Stock UX Enhancements search features did not patch: " + why);
+        }
+        else
+        {
+            if (SearchUX.EnableFreshSearch)
+            {
+                harmony.Patch(SearchUX.Tick, postfix: new HarmonyMethod(typeof(SearchUX), nameof(SearchUX.AfterTick)));
+                harmony.Patch(SearchUX.MarketUpdate, prefix: new HarmonyMethod(typeof(SearchUX), nameof(SearchUX.BeforeMarketUpdate)));
+                if (SearchUX.UpdateFooter != null)
+                    harmony.Patch(SearchUX.UpdateFooter, postfix: new HarmonyMethod(typeof(SearchUX), nameof(SearchUX.AfterFooter)));
+                if (SearchUX.NextCategory != null)
+                    harmony.Patch(SearchUX.NextCategory, prefix: new HarmonyMethod(typeof(SearchUX), nameof(SearchUX.BlockCategoryWhileSearching)));
+            }
+
+            if (SearchUX.EnableClickToClear)
+            {
+                harmony.Patch(SearchUX.UpdateFilters, prefix: new HarmonyMethod(typeof(SearchUX), nameof(SearchUX.BeforeFilters)));
+                harmony.Patch(SearchUX.UpdateFilters, postfix: new HarmonyMethod(typeof(SearchUX), nameof(SearchUX.AfterFilters)));
+            }
+
+            string keyDesc = SearchUX.AutoSearchKey ? "Auto" : SearchUX.SearchKey.ToString();
+            searchStatus = $"SearchKey={keyDesc}, FreshSearch={SearchUX.EnableFreshSearch}, ClickToClear={SearchUX.EnableClickToClear}";
         }
 
-        if (SearchUX.EnableClickToClear)
+        string visualStatus;
+        if (!HeaderLayoutFix.Enabled)
         {
-            harmony.Patch(SearchUX.UpdateFilters, prefix: new HarmonyMethod(typeof(SearchUX), nameof(SearchUX.BeforeFilters)));
-            harmony.Patch(SearchUX.UpdateFilters, postfix: new HarmonyMethod(typeof(SearchUX), nameof(SearchUX.AfterFilters)));
+            visualStatus = "disabled in config";
+        }
+        else if (!HeaderLayoutFix.Bind(out var visualWhy))
+        {
+            visualStatus = "did not patch: " + visualWhy;
+            Log.LogWarning("[HeaderLayoutFix] did not patch: " + visualWhy);
+        }
+        else
+        {
+            try
+            {
+                harmony.Patch(HeaderLayoutFix.TitleBar, postfix: new HarmonyMethod(typeof(HeaderLayoutFix), nameof(HeaderLayoutFix.AfterTitleBar)));
+                visualStatus = "HeaderLayoutFix=applied (flat accent bands; see [HeaderLayoutFix] log lines when the overlay builds)";
+            }
+            catch (Exception e)
+            {
+                visualStatus = "did not patch: " + e.GetBaseException().Message;
+                Log.LogWarning("[HeaderLayoutFix] did not patch: " + e.GetBaseException().Message);
+            }
         }
 
-        string keyDesc = SearchUX.AutoSearchKey ? "Auto" : SearchUX.SearchKey.ToString();
-        Log.LogInfo($"Map & Stock UX Enhancements {Version} loaded (SearchKey={keyDesc}, FreshSearch={SearchUX.EnableFreshSearch}, ClickToClear={SearchUX.EnableClickToClear}).");
+        string unnamedStatus;
+        if (!UnnamedItemsFilter.Enabled)
+        {
+            unnamedStatus = "HideUnnamedItems=disabled in config";
+        }
+        else if (!UnnamedItemsFilter.Bind(out var unnamedWhy))
+        {
+            unnamedStatus = "HideUnnamedItems=did not patch: " + unnamedWhy;
+            Log.LogWarning("[UnnamedItemsFilter] did not patch: " + unnamedWhy);
+        }
+        else
+        {
+            try
+            {
+                harmony.Patch(UnnamedItemsFilter.MarketOnData, prefix: new HarmonyMethod(typeof(UnnamedItemsFilter), nameof(UnnamedItemsFilter.BeforeOnData)));
+                unnamedStatus = "HideUnnamedItems=applied";
+            }
+            catch (Exception e)
+            {
+                unnamedStatus = "HideUnnamedItems=did not patch: " + e.GetBaseException().Message;
+                Log.LogWarning("[UnnamedItemsFilter] did not patch: " + e.GetBaseException().Message);
+            }
+        }
+
+        Log.LogInfo($"Map & Stock UX Enhancements {Version} loaded ({searchStatus}; {visualStatus}; {unnamedStatus}).");
     }
 }
 
@@ -393,5 +467,178 @@ internal static class SearchUX
         if (_warned) return;
         _warned = true;
         Debug.LogWarning("[Map & Stock UX] " + e.GetBaseException().Message);
+    }
+}
+
+/// <summary>
+/// Removes Map &amp; Stock's gold TitleBar ornament.
+///
+/// Every parent header bar is built through Ui.TitleBar, which draws the game's 9S_TitleFrame sprite
+/// (1680x256, sliced with 685 px side borders and zero vertical borders). The angled gold end-caps live
+/// in those borders and render 46-138 canvas units wide and half the bar height tall on bars only
+/// 26-46 units high, crossing the Market ITEM label, the Trade Map ROUTE and vendor-name headers and the
+/// item-drawer header. A compact-cap sprite variant fixed the text overlap but left the wide Market
+/// header background visibly worse (stretched hatch pattern), so this version removes the ornament and
+/// falls back to the parent's own flat style: Ui.get_White() sprite, Image.Type.Simple, colour =
+/// Theme.Accent at alpha 0.12 - exactly what Ui.TitleBar emits when Theme.TitleSprite is unavailable.
+/// RectTransform, raycast flags, sibling order and every label position are left untouched, so column
+/// alignment, sorting hit areas and map/vendor interactions stay as the parent built them.
+/// </summary>
+internal static class HeaderLayoutFix
+{
+    public static ManualLogSource Log;
+    public static bool Enabled;
+
+    private static Type _uiType;
+    private static Type _themeType;
+    private static MethodInfo _titleBar;
+    private static MethodInfo _whiteGetter;
+    private static FieldInfo _accentField;
+    private static bool _warned;
+    private static int _flattened;
+
+    public static MethodInfo TitleBar => _titleBar;
+
+    public static bool Bind(out string why)
+    {
+        _uiType = AccessTools.TypeByName("StockMarket.Ui");
+        _themeType = AccessTools.TypeByName("StockMarket.Theme");
+        if (_uiType == null || _themeType == null)
+        {
+            why = "StockMarket Ui/Theme types were not found.";
+            return false;
+        }
+        _titleBar = AccessTools.Method(_uiType, "TitleBar", new[] { typeof(Transform), typeof(string) });
+        _whiteGetter = AccessTools.PropertyGetter(_uiType, "White");
+        _accentField = _themeType.GetField("Accent", BindingFlags.Public | BindingFlags.Static);
+        if (_titleBar == null || _accentField == null)
+        {
+            why = "Ui.TitleBar or Theme.Accent was renamed or removed.";
+            return false;
+        }
+        if (_titleBar.ReturnType != typeof(Image))
+        {
+            why = "Ui.TitleBar no longer returns UnityEngine.UI.Image.";
+            return false;
+        }
+        why = null;
+        return true;
+    }
+
+    // Postfix for StockMarket.Ui.TitleBar(Transform, string) -> Image: replace the ornament with the
+    // parent's flat accent band on every bar (Market HeaderBar, drawer HeadBar, Map GpsBar/SectionBar).
+    public static void AfterTitleBar(Image __result)
+    {
+        if (!Enabled || __result == null) return;
+        try
+        {
+            Color accent = new Color(1f, 1f, 1f, 1f);
+            if (_accentField.GetValue(null) is Color c) accent = c;
+            Sprite white = null;
+            try { white = _whiteGetter?.Invoke(null, null) as Sprite; } catch { }
+            __result.sprite = white;
+            __result.type = Image.Type.Simple;
+            __result.color = new Color(accent.r, accent.g, accent.b, 0.12f);
+            _flattened++;
+            var rt = __result.rectTransform;
+            Log?.LogInfo($"[HeaderLayoutFix] flat title bar: {(rt != null ? rt.name : "?")} (gold ornament replaced with flat accent band; total={_flattened}).");
+        }
+        catch (Exception e)
+        {
+            Warn("TitleBar postfix", e);
+        }
+    }
+
+    private static void Warn(string where, Exception e)
+    {
+        if (_warned) return;
+        _warned = true;
+        var msg = $"[HeaderLayoutFix] {where} failed: {e.GetBaseException().Message}";
+        try { Log?.LogWarning(msg); } catch { }
+        try { Debug.LogWarning(msg); } catch { }
+    }
+}
+
+/// <summary>
+/// Hides Market entries whose display name is blank (the game ships a few ItemType entries with an
+/// empty Name and Map &amp; Stock renders them as nameless rows that sort to the top). Runs as a prefix on
+/// MarketTab.OnData, before RebuildFilters and before the rows/summary are computed from the static
+/// Controller.Commodities list, so category/tag chip counts, favourites info and the "Showing X of Y"
+/// summary all agree. Re-runs on every OnData so a periodic refresh cannot reintroduce hidden entries.
+/// All access is by reflection and fully guarded; a missing member logs and skips.
+/// </summary>
+internal static class UnnamedItemsFilter
+{
+    public static ManualLogSource Log;
+    public static bool Enabled;
+
+    private static FieldInfo _commodities;
+    private static FieldInfo _name;
+    private static MethodBase _marketOnData;
+    private static bool _warned;
+    private static bool _logged;
+
+    public static MethodBase MarketOnData => _marketOnData;
+
+    public static bool Bind(out string why)
+    {
+        var controller = AccessTools.TypeByName("StockMarket.Controller");
+        var commodity = AccessTools.TypeByName("StockMarket.Commodity");
+        var market = AccessTools.TypeByName("StockMarket.MarketTab");
+        _commodities = controller?.GetField("Commodities", BindingFlags.Public | BindingFlags.Static);
+        _name = commodity?.GetField("Name", BindingFlags.Public | BindingFlags.Instance);
+        _marketOnData = market != null ? AccessTools.Method(market, "OnData", Type.EmptyTypes) : null;
+        if (_commodities == null || _name == null || _marketOnData == null)
+        {
+            why = "Controller.Commodities, Commodity.Name or MarketTab.OnData was renamed or removed.";
+            return false;
+        }
+        why = null;
+        return true;
+    }
+
+    public static void BeforeOnData()
+    {
+        if (!Enabled) return;
+        try
+        {
+            var list = _commodities.GetValue(null) as System.Collections.IList;
+            if (list == null || list.Count == 0) return; // data not populated yet; OnData will run again
+            int before = list.Count;
+            int removed = 0;
+            for (int i = list.Count - 1; i >= 0; i--)
+            {
+                object item = list[i];
+                string name = item == null ? null : _name.GetValue(item) as string;
+                if (string.IsNullOrWhiteSpace(name))
+                {
+                    list.RemoveAt(i);
+                    removed++;
+                }
+            }
+            // OnData runs on every refresh and Controller.Commodities is repopulated each time, so the
+            // filter legitimately removes the same entries repeatedly; log the outcome only once.
+            if (!_logged)
+            {
+                if (removed > 0)
+                    Log?.LogInfo($"[UnnamedItemsFilter] hid {removed} nameless market entr{(removed == 1 ? "y" : "ies")} ({before} -> {before - removed} items). Set Visual/HideUnnamedItems=false to keep them.");
+                else
+                    Log?.LogInfo("[UnnamedItemsFilter] no nameless market entries found.");
+                _logged = true;
+            }
+        }
+        catch (Exception e)
+        {
+            Warn("OnData prefix", e);
+        }
+    }
+
+    private static void Warn(string where, Exception e)
+    {
+        if (_warned) return;
+        _warned = true;
+        var msg = $"[UnnamedItemsFilter] {where} failed: {e.GetBaseException().Message}";
+        try { Log?.LogWarning(msg); } catch { }
+        try { Debug.LogWarning(msg); } catch { }
     }
 }

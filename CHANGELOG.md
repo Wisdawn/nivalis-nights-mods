@@ -18,6 +18,12 @@
 
 ## Map & Stock - UX Enhancements
 
+### 1.1.0 (2026-12-17)
+
+- Visual fix: Map & Stock's gold header ornament (the sliced `9S_TitleFrame` sprite whose angled end-caps overlapped the Market ITEM label, the Trade Map ROUTE/vendor-name headers and the item drawer header) is replaced in memory with the parent mod's own flat accent-band fallback style. Label positions, column alignment, sorting hit areas and map/vendor interactions are untouched. Config: `[Visual] EnableHeaderLayoutFix`.
+- Visual fix: Market entries with a blank display name (game `ItemType` entries with an empty `Name`: four real economy items with no vendor offers plus one zero-value stub) are hidden in memory before the table and counts are built. Config: `[Visual] HideUnnamedItems`.
+- Existing Ctrl + layout-aware search key and click-to-clear features are unchanged.
+
 ### 1.0.0 (2026-11-30)
 
 - Initial release: Ctrl + layout-aware search key ("F") for a fresh Market search, click-to-clear on a populated search box.
