@@ -1,48 +1,62 @@
 # Map & Stock - Compatibility Patch
 
-**A targeted runtime workaround for Map & Stock's `ObjectTag.get_HashCode()` error.** This companion plugin for *Nivalis Nights* is intended for the market-data loading problem associated with that error, not every cause of a loading hang.
+**A runtime compatibility layer for [Map & Stock](https://www.nexusmods.com/nivalisnights/mods/84) on recent Nivalis Nights updates.** It restores Map & Stock features that break when the game removes or renames APIs the mod calls, without modifying or redistributing the original DLL.
 
-**Requires [Map & Stock](https://www.nexusmods.com/nivalisnights/mods/84) and BepInEx 6 for Unity IL2CPP (Windows x64).** It does not replace Map & Stock or add search controls.
+**Requires Map & Stock and BepInEx 6 for Unity IL2CPP (Windows x64).** It is a companion, not a replacement, and adds no search controls (see Map & Stock - UX Enhancements for those).
 
-Tested in-game with Map & Stock 1.3.0 and BepInEx 6.0.0-be.793 (Unity 2020.3.49f1). A later game or Map & Stock update may need a new release.
+Version 1.1.0. Startup-verified with Map & Stock 1.3.0, BepInEx 6.0.0-be.793 (Unity 2020.3.49f1) on Nivalis Nights Update #12, build 27285797. In-game verification status for this release is recorded in the project's verification notes; a later game or Map & Stock update may need a new release.
+
+## What it fixes
+
+Each fix is an independent module that runs only when **both** the installed Map & Stock still calls the removed game member **and** the running game no longer provides it. When Map & Stock fixes a problem upstream, the matching module skips itself automatically.
+
+| Module | Game change | What the patch does |
+|---|---|---|
+| **ObjectTag** (Update #10+) | `ObjectTag.get_HashCode()` removed | Redirects `GameData.ItemInfo`'s `TagsOf` call to a replacement using `ObjectTag.InstanceID` (the original 1.0.0 fix). |
+| **TimedStock** (Update #12) | `TimedStock.GetPriceModifier(int)` removed; shortage/surplus pricing reworked to ramp gradually | Redirects the two `ApplyTimedStock` calls in Map & Stock's commodity iterator to a replacement that keeps the original `Shortage · N d left` / `Surplus · N d left` event labels **without a price percentage**. Prices themselves come from the game and are untouched. |
+| **SupplyIcon** (newer builds) | `SupplyTrendWindow` no longer exists; `MorningReportWindow` has the same `shortageImage` / `abundanceImage` | Redirects `Theme.Harvest`'s `HarvestSupply` call to a replacement that reads those two sprites from `MorningReportWindow` when one is loaded. |
+
+Code is patched in memory only; `StockMarket.dll` on disk is never modified.
+
+### Known limitations
+
+- Event labels do not show a percentage. Update #12's `GetSeverity` value is not a direct replacement for the old price multiplier, so none is fabricated.
+- The half-strength effect on the day after a shortage/surplus ends is not represented in the label; the label disappears after `lastDay` as it did before. That state is not passed into the code path the patch replaces.
+- Supply/surplus icons require a `MorningReportWindow` to exist when the overlay is first built; if none is loaded they simply stay empty. Icons are unrelated to vendor markers.
+- These checks are capability-based and not a promise of compatibility with every future release.
 
 ## Install
 
-1. Install the game's [BepInEx 6](https://github.com/BepInEx/BepInEx) Unity IL2CPP loader if needed. Run the game once, then close it.
-2. Install Map & Stock using its own instructions. Close the game before adding this patch.
-3. Extract `MapAndStockCompatPatch.dll` from the release archive. Create `BepInEx\plugins\MapAndStockCompatPatch\` inside your game installation and put the DLL there.
-4. Launch the game, load your game, and open Map & Stock as you normally would. There is no separate patch window or activation key.
+1. If BepInEx is not installed, set up its Unity IL2CPP loader, run the game once, then close it. Install Map & Stock using its own instructions.
+2. With the game closed, extract `MapAndStockCompatPatch.dll` into `BepInEx\plugins\MapAndStockCompatPatch\` inside your game installation. Create that folder if needed. **Replace the old DLL** if you had 1.0.0; do not keep two copies.
+3. Launch the game and load a save. The patch runs at startup; there is no separate window, activation key or added control.
 
-The final plugin path should be `BepInEx\plugins\MapAndStockCompatPatch\MapAndStockCompatPatch.dll`, relative to the game's installation folder. Do not install a second copy in another plugins folder.
+The final path is `BepInEx\plugins\MapAndStockCompatPatch\MapAndStockCompatPatch.dll`. Install only the patch DLL; keep the archive's `LICENSE` for reference. Do not copy `.pdb`, `.deps.json`, game DLLs or BepInEx DLLs into the plugins folder.
 
-**Install only the patch DLL.** Keep the archive's `LICENSE` for reference. Do not copy `.pdb`, `.deps.json`, game DLLs or BepInEx DLLs from a build output into the plugins folder.
+## Check startup or troubleshoot
 
-## What to expect
+Look in `BepInEx\LogOutput.log`:
 
-At startup, the patch inspects Map & Stock's assembly for the old `ObjectTag.get_HashCode()` reference in `GameData.TagsOf`. When needed, it redirects the `TagsOf` call inside `GameData.ItemInfo` to a replacement that uses tag `InstanceID` values. It patches code in memory rather than overwriting Map & Stock's DLL.
+- `Map & Stock Compat Patch 1.1.0 loaded: ObjectTag=..., TimedStock=..., SupplyIcon=...` - one summary line with each module's state.
+- Per-module lines: `[ObjectTag] APPLIED (...)`, `[TimedStock] APPLIED (replaced 2 ApplyTimedStock call site(s) ...)`, `[SupplyIcon] APPLIED (replaced 1 HarvestSupply call site(s) ...)` confirm the in-memory redirects were installed. `NOT_NEEDED (...)` means the parent mod or game no longer needs that module. `UNSUPPORTED (...)` / `FAILED (...)` include the reason.
+- If `Could not inspect StockMarket.dll with Mono.Cecil` appears, the parent-side checks were unavailable and each module reports `UNSUPPORTED` instead of guessing.
+- If market data still does not load, check the requirements and install path, then look for other errors in the log. When reporting a problem, include game, Map & Stock and BepInEx versions plus the relevant log excerpt; remove personal paths and private information before sharing.
 
-Check `BepInEx\LogOutput.log` if you need to confirm startup behavior:
+### Module switches (advanced)
 
-- **Applied:** `Map & Stock Compat Patch 1.0.0 loaded (redirected ...` reports the number of redirected calls. This confirms patch application, not that every Map & Stock feature has been tested.
-- **Not needed:** `compatibility patch not needed and skipped` means the inspection did not find the old reference. It is not a guarantee of compatibility with every future version.
-- **Inspection failed:** `Could not inspect StockMarket.dll via Mono.Cecil; applying patch as fallback.` means the patch attempts to apply despite the failed check.
-- **Skipped or ineffective:** `StockMarket.GameData not found`, `Expected StockMarket.GameData members not found`, or `no GameData.TagsOf call site was found` means the intended workaround could not be applied normally.
-
-## If market data still does not load
-
-Confirm that Map & Stock and the correct BepInEx loader are installed, check the DLL path above, and look for the startup messages in `BepInEx\LogOutput.log`. A different error or a change to Map & Stock may need a different fix. When reporting a problem, include your game, Map & Stock and BepInEx versions plus the relevant log excerpt; remove personal paths or other private information before sharing it.
+`BepInEx\config\wisdawn.nivalis.mapandstock.compat.cfg` has `[Modules] EnableObjectTagFix`, `EnableTimedStockFix`, `EnableSupplyIconFix` (default `true`). They exist for isolation testing and troubleshooting; normal users should leave them on.
 
 ## Remove or update
 
-Close the game. To remove the workaround, delete only `MapAndStockCompatPatch.dll` from its plugin folder. To update, replace that DLL with the new release while the game is closed. Leave Map & Stock and BepInEx installed if you still use them.
+Close the game. To remove, delete the `BepInEx\plugins\MapAndStockCompatPatch\` folder (or just the DLL) and optionally the config file. To update, replace the DLL while the game is closed. Leave Map & Stock and BepInEx installed if you still use them.
 
 ## Build from source
 
-For source users, install a .NET SDK that supports `net6.0`. In the repository root, copy `Directory.Build.props.example` to `Directory.Build.props` and set `GameDir` to your game installation. The BepInEx core and generated interop assemblies referenced by the project must exist there. Run `dotnet build -c Release` inside `map-and-stock-compat-patch`. This is not required when installing a release DLL.
+Install a .NET SDK that supports `net6.0`. In the repository root, copy `Directory.Build.props.example` to `Directory.Build.props` and set `GameDir` to your game installation; the BepInEx core and generated interop assemblies must exist there. Run `dotnet build -c Release` inside `map-and-stock-compat-patch`. The project references `StockMarket.dll` at compile time only (`Private=false`) for the `Commodity` type name; it is not copied to the output and the built assembly does not reference the parent mod.
 
 ## Release packaging
 
-Include only `MapAndStockCompatPatch.dll` and the repository's `LICENSE` in the release archive. Do not include `.pdb`, `.deps.json`, or game/BepInEx DLLs. Archive contents must be checked before release.
+Include only `MapAndStockCompatPatch.dll` (under `BepInEx/plugins/MapAndStockCompatPatch/`) and the repository's `LICENSE` in the release archive. Do not include `.pdb`, `.deps.json`, or game/BepInEx DLLs. Check archive contents before release.
 
 ## Disclaimer
 
