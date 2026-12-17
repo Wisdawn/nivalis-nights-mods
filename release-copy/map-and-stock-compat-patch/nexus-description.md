@@ -38,9 +38,9 @@ Known limitations: no percentage is shown for market events; the residual half-e
 Look in `BepInEx\LogOutput.log`:
 
 - `Map & Stock Compat Patch 1.1.0 loaded: ObjectTag=..., TimedStock=..., SupplyIcon=...` summarises the three modules.
-- `[ObjectTag] APPLIED (redirected ...)`, `[TimedStock] APPLIED (replaced 2 ApplyTimedStock call site(s) ...)`, `[SupplyIcon] APPLIED (replaced 1 HarvestSupply call site(s) ...)` confirm the redirects were installed. This does not by itself prove every Map & Stock feature works.
+- Per-module lines ending in `APPLIED` (for example `TimedStock APPLIED (replaced 2 ApplyTimedStock call site(s) ...)`) confirm the redirects were installed. This does not by itself prove every Map & Stock feature works.
 - `NOT_NEEDED (...)` means the parent mod or game no longer needs that module; `UNSUPPORTED (...)` / `FAILED (...)` include the reason. `Could not inspect StockMarket.dll with Mono.Cecil` means the parent checks were unavailable and no module was forced on.
-- Advanced switches: `BepInEx\config\wisdawn.nivalis.mapandstock.compat.cfg` (`[Modules] EnableObjectTagFix`, `EnableTimedStockFix`, `EnableSupplyIconFix`, default all `true`).
+- Advanced switches: `BepInEx\config\wisdawn.nivalis.mapandstock.compat.cfg`, section `Modules`: `EnableObjectTagFix`, `EnableTimedStockFix`, `EnableSupplyIconFix` (default all `true`).
 
 If market data still does not load, check the requirements and install path, then inspect the log for other errors. When reporting a problem, include the game, Map & Stock and BepInEx versions and the relevant log excerpt. Remove personal paths and other private information before sharing logs.
 
