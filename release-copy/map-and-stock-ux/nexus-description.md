@@ -1,84 +1,93 @@
 # Map & Stock - UX Enhancements
 
-Version 1.1.0.
+Version 1.2.0 — optional quality-of-life addon for **[Map & Stock](https://www.nexusmods.com/nivalisnights/mods/84)** in *Nivalis Nights*.
 
-Optional addon for **[Map & Stock](https://www.nexusmods.com/nivalisnights/mods/84)** in *Nivalis Nights*. It adds a layout-aware Ctrl+F fresh-search shortcut and click-to-clear for the Market search, and cleans up two visual annoyances in Map & Stock's own interface: header ornaments that overlap text, and nameless rows at the top of the Market table.
+**Quick tip (new in 1.2.0):** Hold **Shift** while pointing at any item to open its **hover preview card** (tooltip) **instantly**, bypassing the short hover delay.
 
-Tested in-game with Map & Stock 1.3.0 and BepInEx 6.0.0-be.793 (Unity 2020.3.49f1) on Nivalis Nights Update #12, build 27285797, alongside [Map & Stock - Compatibility Patch](https://www.nexusmods.com/nivalisnights/mods/207) 1.1.0. A later game or Map & Stock update may need a new release.
+Tested in-game with Map & Stock 1.3.0 and BepInEx 6.0.0-be.793 (Unity 2020.3.49f1) on Nivalis Nights Update #12 (build 27285797), alongside **[Map & Stock - Compatibility Patch](https://www.nexusmods.com/nivalisnights/mods/207)** 1.1.0.
 
 ## What it does
 
+### Navigation and hover cards (new in 1.2.0)
+
+- **Calm item hover cards (hold Shift for instant preview):** Hover preview cards now wait briefly (~350 ms) while your cursor rests on a row instead of popping up over every row you sweep past. They hide immediately while scrolling or dragging a scrollbar, and stay out of the way briefly when you click a row to open its vendor drawer. **Hold Shift** anytime to show the card immediately (configurable to `Alt` or `None`).
+- **Draggable rounded scrollbars on every list:** Adds a draggable scrollbar to the Market table, Item Vendor Drawer, and both Trade Map lists. Drag the thumb or click the track to jump; the bar hides automatically when a list fits on screen, stays clear of `MAP` and `%` columns, and blocks accidental row clicks while dragging.
+
+### Visual cleanup (since 1.1.0)
+
+- **Clean flat header bands:** Replaces Map & Stock's overlapping gold header ornaments (Market `ITEM`, Trade Map `ROUTE`/vendor headers, item drawer header) with the parent mod's own flat accent band. Text positions, sorting, and map interactions are untouched.
+- **Nameless Market rows hidden:** Removes blank-named game item entries in memory before table rows and counts are built (1007 -> 1002 on tested saves). If a future game update names them, they reappear automatically.
+
 ### Search (since 1.0.0)
 
-- With Map & Stock open, **Ctrl+F** switches to Market if necessary, clears the query, refreshes the results and puts the cursor in the search box, without changing the category. By default the addon tries to use the key that types F on your active keyboard layout; if detection fails it falls back to physical F. You can also set a fixed key.
-- **Left-clicking a populated search box** clears the query immediately and refreshes the results.
-- **Both actions discard the current search text.** They are for starting over, not resuming an existing query. Each feature can be disabled independently.
-
-### Visual fixes (new in 1.1.0)
-
-- **Header bars without the overlapping gold ornament.** Map & Stock draws its header bars with a sliced game sprite whose angled gold end-caps crossed the **ITEM** column label and sort arrow on the Market tab, the **ROUTE** banner text and selected **vendor name** on the Trade Map tab, and the item-drawer header. This addon replaces those bars, in memory, with the same flat accent band that Map & Stock itself uses when its title sprite is missing. Header text, column alignment, sorting click areas, row alignment, route and vendor interactions are unchanged.
-- **Nameless Market rows hidden.** The game ships a few item entries with an empty display name (four configured economy items that no vendor offers or buys, and one empty stub). Map & Stock lists them as nameless rows at the very top of the Market table, and its search cannot match them. This addon removes blank-named entries from the Market list before the table and its counters are built, so the chip counts, "Showing X of Y" summary and favorites stay consistent. If a future update gives those items names, they reappear automatically.
+- **Ctrl+F fresh search:** From either tab, switches to Market, clears the query, refreshes results, and focuses the search box (layout-aware by default).
+- **Click-to-clear:** Left-clicking a populated search box clears it immediately.
+- *Both actions erase the current query* — they are for starting over, not resuming an edit.
 
 ## Requirements
 
-- **[Map & Stock](https://www.nexusmods.com/nivalisnights/mods/84)** must be installed first. It is not included.
-- **BepInEx 6 for Unity IL2CPP**, installed for the game. This addon is not for the Mono loader.
+- **[Map & Stock](https://www.nexusmods.com/nivalisnights/mods/84)** installed first (required, not included).
+- **BepInEx 6 for Unity IL2CPP** (Windows x64). Not for Mono.
 
-Can be installed together with **[Map & Stock - Compatibility Patch](https://www.nexusmods.com/nivalisnights/mods/207)**; they change different parts of Map & Stock. This is an optional UI addon, not a fix for Map & Stock loading crashes.
+Works alongside **[Map & Stock - Compatibility Patch](https://www.nexusmods.com/nivalisnights/mods/207)** (they change different parts of Map & Stock). This is a UI addon, not a crash fix.
 
-## Install
+## Install or update
 
-1. Install the requirements. If setting up BepInEx for the first time, follow its Unity IL2CPP instructions, launch the game once, then close it.
-2. Create `BepInEx\plugins\MapAndStockUX\` inside the game's installation folder.
-3. Put **`MapAndStockUX.dll`** in that folder and launch the game. If you used 1.0.0, replace the DLL; keep one copy only.
+1. Close the game.
+2. Extract **`MapAndStockUX.dll`** into `BepInEx\plugins\MapAndStockUX\` inside your game folder (replace any older DLL; keep one copy only).
+3. Launch the game and open Map & Stock (`F8`). No separate window is added.
 
-Use the release DLL; no source build is needed. Do not install `.pdb`, `.deps.json`, or game/BepInEx DLLs from a build folder.
-
-## Use
-
-Open Map & Stock using its own controls (F8 by default). From either tab, hold **Ctrl** and press the key that types **F**, then type a new query in Market. With the mouse, left-click a populated Market search box to clear it. The addon does not open a closed Map & Stock window and has no separate settings window.
+Do not copy `.pdb`, `.deps.json`, or game/BepInEx DLLs.
 
 ## Settings
 
-After the first launch, close the game, then open `BepInEx\config\wisdawn.nivalis.mapandstock.ux.cfg` and restart the game after editing.
+After first launch, close the game and edit `BepInEx\config\wisdawn.nivalis.mapandstock.ux.cfg`, then relaunch. Every feature can be toggled independently.
 
-**Section `Search`:**
+**Section `Tooltip`:**
 
-- `EnableFreshSearchShortcut` (default `true`): set to `false` to disable the fresh-search shortcut.
-- `EnableClickToClear` (default `true`): set to `false` to stop clicks from clearing existing queries.
-- `SearchKey` (default `Auto`): leave for layout detection, or set a physical key name such as `F` or `U` (paired with Ctrl).
+- `EnableSmartTooltip` (default `true`): master toggle for hover delay, scroll-hide, and instant preview key.
+- `HoverDelayMs` (default `350`): milliseconds to rest on a row before the hover card opens (`0`–`2000`; `0` disables delay).
+- `HideWhileScrolling` (default `true`): hides hover cards while scrolling, dragging a scrollbar, or right after a click.
+- `InstantPreviewKey` (default `Shift`): hold for instant hover cards (`Shift`, `Alt`, or `None`).
 
 **Section `Visual`:**
 
-- `EnableHeaderLayoutFix` (default `true`): set to `false` to restore Map & Stock's original gold header ornament.
-- `HideUnnamedItems` (default `true`): set to `false` to show the blank-named Market rows again.
+- `EnableScrollbar` (default `true`): draggable rounded scrollbar on all scrollable lists.
+- `EnableHeaderLayoutFix` (default `true`): flat accent header bands (`false` restores original gold ornaments).
+- `HideUnnamedItems` (default `true`): hides blank-named Market rows (`false` shows them again).
 
-Invalid key names fall back to `Auto` with a warning in the BepInEx log. Every module can be disabled independently without removing the DLL.
+**Section `Search`:**
+
+- `EnableFreshSearchShortcut` (default `true`): `Ctrl` + search key starts a fresh Market search.
+- `EnableClickToClear` (default `true`): left-clicking a populated search box clears it.
+- `SearchKey` (default `Auto`): layout-aware `F`, or a Unity key name such as `F` or `U` (paired with `Ctrl`).
 
 ## Compatibility and help
 
 - **Use one search addon at a time:** avoid combining with other addons that modify Map & Stock's search controls.
-- **Shortcut not working?** Open Map & Stock first, check that the shortcut is enabled, and try `SearchKey = F` with a restart.
-- **No effect?** Check that Map & Stock is installed and look in `BepInEx\LogOutput.log` for this addon's load message or a `did not patch` warning. Missing or renamed Map & Stock members can prevent a module from patching; other modules keep working.
-- **Header looks plain or still overlaps:** the 1.1.0 change intentionally removes the gold ornament. Check the log for `HeaderLayoutFix flat title bar:` lines; set `EnableHeaderLayoutFix = false` to compare with the original.
-- **Nameless rows still visible, or a row seems missing:** check the log for `UnnamedItemsFilter hid N nameless market entries`; set `HideUnnamedItems = false` to show them again. Only entries with an empty display name are affected.
-- **Footer shows the wrong key?** With a manual override, the footer may still say `Ctrl+F`. Use your configured key instead.
+- **No effect or partial effect?** Check `BepInEx\LogOutput.log` for the `Map & Stock UX Enhancements 1.2.0 loaded (...)` line or a `did not patch` warning. If a future Map & Stock update renames a member, only that module skips itself.
+- **Footer shows `Ctrl+F` with a custom key?** Follow your configured key; the footer hint stays `Ctrl+F`.
 
 ## Changelog
 
+### 1.2.0
+
+- **Tip: hold Shift for instant item hover cards.** Added hover-intent delay (~350 ms), immediate hide-on-scroll/drag, and brief post-click suppression so hover cards stay out of your way until you want them.
+- Added draggable rounded scrollbars to all four Map & Stock lists (Market table, Item Vendor Drawer, and Trade Map lists) with track-jump, auto-hide when not overflowing, and click-through protection.
+- Existing search and 1.1.0 visual fixes unchanged.
+
 ### 1.1.0
 
-- Replaced Map & Stock's overlapping gold header ornament with the parent's own flat accent-band style (Market header, item drawer, Trade Map route and vendor headers).
-- Hid blank-named Market entries before table and counters are built (1007 -> 1002 items on the tested save); they return automatically if they receive names.
-- Search features unchanged.
+- Replaced overlapping gold header ornaments with flat accent bands.
+- Hid blank-named Market entries before table and counters are built.
 
 ### 1.0.0
 
-- Initial release: Ctrl + layout-aware search key for a fresh Market search; click-to-clear on a populated search box.
+- Initial release: layout-aware `Ctrl+F` fresh search and click-to-clear.
 
 ## Uninstall
 
-Close the game and remove `MapAndStockUX.dll` from its plugin folder (and optionally `BepInEx\config\wisdawn.nivalis.mapandstock.ux.cfg`). You can keep Map & Stock installed.
+Close the game and delete `BepInEx\plugins\MapAndStockUX\MapAndStockUX.dll` (and optionally `BepInEx\config\wisdawn.nivalis.mapandstock.ux.cfg`).
 
 ## Disclaimer
 

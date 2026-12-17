@@ -4,7 +4,7 @@ Companion plugins for *Nivalis Nights*, using BepInEx's Unity IL2CPP loader.
 
 ## Mods
 - **[map-and-stock-compat-patch](map-and-stock-compat-patch/)** - Restores Map & Stock compatibility on recent *Nivalis Nights* updates (Update #10+ `ObjectTag` fix and Update #12 `TimedStock` / `SupplyIcon` fixes). Independent modules skip themselves automatically when no longer needed.
-- **[map-and-stock-ux](map-and-stock-ux/)** - Optional addon: Ctrl+F fresh-search shortcut (layout-aware), click-to-clear search box, flat accent header bands (replacing overlapping gold ornaments), and hiding blank-named Market rows.
+- **[map-and-stock-ux](map-and-stock-ux/)** - Optional addon: draggable scrollbars on every Map & Stock list, calm hover-intent item preview cards (**hold Shift for instant preview**), layout-aware Ctrl+F fresh search, click-to-clear, flat header bands, and hidden blank-named Market rows.
 
 See each mod's README for usage, configuration, troubleshooting and removal.
 

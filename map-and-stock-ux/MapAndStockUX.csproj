@@ -6,9 +6,9 @@
     <LangVersion>10</LangVersion>
     <AssemblyName>MapAndStockUX</AssemblyName>
     <RootNamespace>MapAndStockUX</RootNamespace>
-    <Version>1.1.0</Version>
-    <AssemblyVersion>1.1.0.0</AssemblyVersion>
-    <FileVersion>1.1.0.0</FileVersion>
+    <Version>1.2.0</Version>
+    <AssemblyVersion>1.2.0.0</AssemblyVersion>
+    <FileVersion>1.2.0.0</FileVersion>
     <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Nivalis Nights</GameDir>
   </PropertyGroup>
   <ItemGroup>

@@ -18,6 +18,11 @@
 
 ## Map & Stock - UX Enhancements
 
+### 1.2.0 (2026-12-18)
+
+- **Smart item hover cards (hold `Shift` for instant preview):** Item hover cards now wait briefly (~350 ms) while your cursor rests on a row, hide immediately while scrolling or dragging a scrollbar, and clear briefly after clicking a row so the vendor drawer opens unobstructed. Hold `Shift` (configurable: `Shift` / `Alt` / `None`) anytime to pop the card open immediately. Config section: `[Tooltip]`.
+- **Draggable rounded scrollbars on all lists:** Added a rounded scrollbar with centered grip ticks to every scrollable Map & Stock list (Market table, Item Vendor Drawer, and both Trade Map lists). Sits in the outer panel gutter on the Drawer and Trade Map so it never overlaps `MAP` or `%` values, hides automatically when a list fits on screen, and suppresses accidental row clicks while dragging. Config: `[Visual] EnableScrollbar`.
+
 ### 1.1.0 (2026-12-17)
 
 - Visual fix: Map & Stock's gold header ornament (the sliced `9S_TitleFrame` sprite whose angled end-caps overlapped the Market ITEM label, the Trade Map ROUTE/vendor-name headers and the item drawer header) is replaced in memory with the parent mod's own flat accent-band fallback style. Label positions, column alignment, sorting hit areas and map/vendor interactions are untouched. Config: `[Visual] EnableHeaderLayoutFix`.

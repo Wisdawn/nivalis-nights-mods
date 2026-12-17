@@ -22,7 +22,7 @@ public sealed class Plugin : BasePlugin
 {
     public const string Guid = "wisdawn.nivalis.mapandstock.ux";
     public const string Name = "Map & Stock UX Enhancements";
-    public const string Version = "1.1.0";
+    public const string Version = "1.2.0";
 
     public override void Load()
     {
@@ -59,6 +59,36 @@ public sealed class Plugin : BasePlugin
             true,
             "Hides Market entries whose display name is blank (the game ships a few ItemType entries with an empty Name; Map & Stock shows them as nameless rows at the top of the list). Removal happens in memory before the table, chip counts and summary are built. Set false to show them again.");
 
+        var enableScrollbarCfg = Config.Bind(
+            "Visual",
+            "EnableScrollbar",
+            true,
+            "Adds a draggable scrollbar strip on the right edge of every Map & Stock list (Market table, item drawer, Trade Map lists). Dragging or clicking the strip scrolls the list and suppresses row hover/click while the pointer is on it. Set false to remove the scrollbar.");
+
+        var smartTooltipCfg = Config.Bind(
+            "Tooltip",
+            "EnableSmartTooltip",
+            true,
+            "Master switch for the hover-intent tooltip behaviour: dwell delay before a tooltip appears, hide while scrolling, and an instant-preview modifier key. Set false for the unmodified Map & Stock tooltip.");
+
+        var hoverDelayCfg = Config.Bind(
+            "Tooltip",
+            "HoverDelayMs",
+            350,
+            "Milliseconds the pointer must rest on the same row before its tooltip appears (0..2000). Moving more than ~6 px restarts the wait. 0 disables the dwell delay while keeping scroll hiding.");
+
+        var hideWhileScrollingCfg = Config.Bind(
+            "Tooltip",
+            "HideWhileScrolling",
+            true,
+            "Hide the tooltip while a Map & Stock list is scrolling or its scrollbar is being dragged, and keep it hidden briefly after a click.");
+
+        var instantKeyCfg = Config.Bind(
+            "Tooltip",
+            "InstantPreviewKey",
+            "Shift",
+            "Hold this key to show the tooltip immediately, bypassing the hover delay. Accepts Shift, Alt, or None.");
+
         string rawKey = searchKeyCfg.Value?.Trim();
         if (string.IsNullOrEmpty(rawKey) || string.Equals(rawKey, "Auto", StringComparison.OrdinalIgnoreCase))
         {
@@ -79,10 +109,16 @@ public sealed class Plugin : BasePlugin
 
         SearchUX.EnableFreshSearch = freshSearch.Value;
         SearchUX.EnableClickToClear = clickToClear.Value;
-        HeaderLayoutFix.Log = Log;
         HeaderLayoutFix.Enabled = headerFixCfg.Value;
         UnnamedItemsFilter.Log = Log;
         UnnamedItemsFilter.Enabled = hideUnnamedCfg.Value;
+        ScrollbarFix.Log = Log;
+        ScrollbarFix.Enabled = enableScrollbarCfg.Value;
+        TooltipUX.Log = Log;
+        TooltipUX.Enabled = smartTooltipCfg.Value;
+        TooltipUX.HoverDelayMs = Mathf.Clamp(hoverDelayCfg.Value, 0, 2000);
+        TooltipUX.HideWhileScrolling = hideWhileScrollingCfg.Value;
+        TooltipUX.SetInstantKey(instantKeyCfg.Value);
 
         var harmony = new Harmony(Guid);
         string searchStatus;
@@ -167,7 +203,58 @@ public sealed class Plugin : BasePlugin
             }
         }
 
-        Log.LogInfo($"Map & Stock UX Enhancements {Version} loaded ({searchStatus}; {visualStatus}; {unnamedStatus}).");
+        string scrollbarStatus;
+        if (!ScrollbarFix.Enabled)
+        {
+            scrollbarStatus = "EnableScrollbar=disabled in config";
+        }
+        else if (!ScrollbarFix.Bind(out var scrollbarWhy))
+        {
+            scrollbarStatus = "EnableScrollbar=did not patch: " + scrollbarWhy;
+            Log.LogWarning("[ScrollbarFix] did not patch: " + scrollbarWhy);
+        }
+        else
+        {
+            try
+            {
+                harmony.Patch(ScrollbarFix.RefreshMethod, postfix: new HarmonyMethod(typeof(ScrollbarFix), nameof(ScrollbarFix.AfterRefresh)));
+                harmony.Patch(ScrollbarFix.UpdateMethod, prefix: new HarmonyMethod(typeof(ScrollbarFix), nameof(ScrollbarFix.BeforeUpdate)));
+                harmony.Patch(ScrollbarFix.UpdateMethod, postfix: new HarmonyMethod(typeof(ScrollbarFix), nameof(ScrollbarFix.AfterUpdate)));
+                scrollbarStatus = "EnableScrollbar=applied";
+            }
+            catch (Exception e)
+            {
+                scrollbarStatus = "EnableScrollbar=did not patch: " + e.GetBaseException().Message;
+                Log.LogWarning("[ScrollbarFix] did not patch: " + e.GetBaseException().Message);
+            }
+        }
+
+        string tooltipStatus;
+        if (!TooltipUX.Enabled)
+        {
+            tooltipStatus = "EnableSmartTooltip=disabled in config";
+        }
+        else if (!TooltipUX.Bind(out var tooltipWhy))
+        {
+            tooltipStatus = "EnableSmartTooltip=did not patch: " + tooltipWhy;
+            Log.LogWarning("[TooltipUX] did not patch: " + tooltipWhy);
+        }
+        else
+        {
+            try
+            {
+                harmony.Patch(TooltipUX.ShowMethod, prefix: new HarmonyMethod(typeof(TooltipUX), nameof(TooltipUX.BeforeShow)));
+                harmony.Patch(TooltipUX.HideMethod, postfix: new HarmonyMethod(typeof(TooltipUX), nameof(TooltipUX.AfterHide)));
+                tooltipStatus = $"EnableSmartTooltip=applied (HoverDelayMs={TooltipUX.HoverDelayMs}, HideWhileScrolling={TooltipUX.HideWhileScrolling}, InstantPreviewKey={instantKeyCfg.Value?.Trim()})";
+            }
+            catch (Exception e)
+            {
+                tooltipStatus = "EnableSmartTooltip=did not patch: " + e.GetBaseException().Message;
+                Log.LogWarning("[TooltipUX] did not patch: " + e.GetBaseException().Message);
+            }
+        }
+
+        Log.LogInfo($"Map & Stock UX Enhancements {Version} loaded ({searchStatus}; {visualStatus}; {unnamedStatus}; {scrollbarStatus}; {tooltipStatus}).");
     }
 }
 
