@@ -1,10 +1,10 @@
 # Map & Stock - UX Enhancements
 
-**Start a new Market search without switching tabs by hand.** This optional addon for **[Map & Stock](https://www.nexusmods.com/nivalisnights/mods/84)** in *Nivalis Nights* adds a fresh-search shortcut and click-to-clear. It also cleans up three header-text overlaps in Map & Stock's gold header decoration (see *Visual fix* below).
+**Start a new Market search without switching tabs by hand.** This optional addon for **[Map & Stock](https://www.nexusmods.com/nivalisnights/mods/84)** in *Nivalis Nights* adds a layout-aware fresh-search shortcut and click-to-clear, replaces overlapping gold header ornaments with clean flat accent bands, and hides blank-named Market rows.
 
 **The shortcut and click-to-clear erase the current search text.** Use them to start over, not to resume editing an existing query.
 
-Version 1.1.0 adds the visual header fix; the search features are unchanged from 1.0.0. The visual fix is a candidate pending in-game verification (see *Visual fix*).
+Version 1.1.0 adds the visual fixes (flat header bands and hidden nameless Market rows); the search features are unchanged from 1.0.0.
 
 ## Requirements and installation
 
@@ -28,9 +28,9 @@ Both features are enabled by default. If you want to edit existing queries by cl
 
 ## Visual fix: header bars and nameless market entries
 
-Map & Stock 1.3.0 draws its header bars with the game's `9S_TitleFrame` sprite, sliced with very large side borders and no vertical borders. Its angled gold end-caps render wider than the short bars and cross the **ITEM** column label (and sort arrow) on the Market tab, the **ROUTE** banner text and the selected **vendor name** on the Trade Map tab, and the drawer header. A compact-cap variant fixed the text overlap but left the wide Market header background looking worse, so version 1.1.0 **removes the ornament**: every `Ui.TitleBar` image is turned into a flat accent band using the parent mod's own fallback style (plain white sprite, `Image.Type.Simple`, accent colour at 12% alpha). Label positions, column alignment, sort click areas, row alignment and map interactions are untouched, and nothing on disk is modified.
+Map & Stock 1.3.0 draws its header bars with the game's `9S_TitleFrame` sprite, sliced with very large side borders and no vertical borders. Its angled gold end-caps render wider than the short bars and cross the **ITEM** column label (and sort arrow) on the Market tab, the **ROUTE** banner text and the selected **vendor name** on the Trade Map tab, and the drawer header. Version 1.1.0 **removes the ornament**: every `Ui.TitleBar` image is turned into a flat accent band using the parent mod's own fallback style (plain white sprite, `Image.Type.Simple`, accent color at 12% alpha). Label positions, column alignment, sort click areas, row alignment and map interactions are untouched, and nothing on disk is modified.
 
-With `[Visual] HideUnnamedItems = true` (default), Market entries whose display name is blank are hidden in memory before the table and its counters are built. The game ships a few `ItemType` entries with an empty name (four real economy items with prices around 110k-132k that no vendor offers, plus one empty stub); Map & Stock otherwise shows them as nameless rows at the top of the list. Category and tag counts, the "Showing X of Y" summary and favourites stay consistent, and the filter re-runs on every data refresh.
+With `[Visual] HideUnnamedItems = true` (default), Market entries whose display name is blank are hidden in memory before the table and its counters are built. The game ships a few `ItemType` entries with an empty name (four real economy items with prices around 110k-132k that no vendor offers, plus one empty stub); Map & Stock otherwise shows them as nameless rows at the top of the list. Category and tag counts, the "Showing X of Y" summary and favorites stay consistent, and the filter re-runs on every data refresh.
 
 Limitations:
 
@@ -54,7 +54,7 @@ Invalid key names fall back to `Auto` and produce a warning in the BepInEx log. 
 
 ## Compatibility and troubleshooting
 
-- **Use one search addon at a time:** Market Search also changes Map & Stock's search, and using both together is untested.
+- **Use one search addon at a time:** avoid combining with other addons that modify Map & Stock's search controls.
 - **Shortcut does nothing:** open Map & Stock first, check that `EnableFreshSearchShortcut` is `true`, and try `SearchKey = F` as a physical-key override. Restart after editing the config.
 - **Clicking erases text you wanted to keep:** set `EnableClickToClear = false` and restart.
 - **No search changes after installation:** confirm Map & Stock is installed and check the BepInEx log for this addon's load message or a `did not patch` warning. Renamed or missing Map & Stock members can prevent patching; this addon is not a loading-crash fix.
@@ -62,7 +62,7 @@ Invalid key names fall back to `Auto` and produce a warning in the BepInEx log. 
 - **Nameless rows still visible / missing rows:** check the log for `[UnnamedItemsFilter] hid N nameless market entries` (or `did not patch`). Set `HideUnnamedItems = false` to show them again.
 - **Using a key override:** the Market footer may still say `Ctrl+F`; follow your configured key, not that hint.
 
-Tested in-game with Map & Stock 1.3.0 and BepInEx 6.0.0-be.793 (Unity 2020.3.49f1) on Nivalis Nights Update #12: the 1.0.0 search features. The 1.1.0 visual changes (flat header bands, hidden nameless entries) are built and startup-verified; final visual confirmation is recorded in the project's verification notes. A later game or Map & Stock update may need a new release.
+Tested in-game with Map & Stock 1.3.0 and BepInEx 6.0.0-be.793 (Unity 2020.3.49f1) on *Nivalis Nights* Update #12 (build 27285797), alongside [Map & Stock - Compatibility Patch](../map-and-stock-compat-patch/) 1.1.0. A later game or Map & Stock update may need a new release.
 
 ## Uninstall
 

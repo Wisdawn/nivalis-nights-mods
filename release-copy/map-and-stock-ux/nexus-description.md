@@ -4,7 +4,7 @@ Version 1.1.0.
 
 Optional addon for **[Map & Stock](https://www.nexusmods.com/nivalisnights/mods/84)** in *Nivalis Nights*. It adds a layout-aware Ctrl+F fresh-search shortcut and click-to-clear for the Market search, and cleans up two visual annoyances in Map & Stock's own interface: header ornaments that overlap text, and nameless rows at the top of the Market table.
 
-Tested in-game with Map & Stock 1.3.0 and BepInEx 6.0.0-be.793 (Unity 2020.3.49f1) on Nivalis Nights Update #12, build 27285797, alongside Map & Stock - Compatibility Patch 1.1.0. A later game or Map & Stock update may need a new release.
+Tested in-game with Map & Stock 1.3.0 and BepInEx 6.0.0-be.793 (Unity 2020.3.49f1) on Nivalis Nights Update #12, build 27285797, alongside [Map & Stock - Compatibility Patch](https://www.nexusmods.com/nivalisnights/mods/207) 1.1.0. A later game or Map & Stock update may need a new release.
 
 ## What it does
 
@@ -24,7 +24,7 @@ Tested in-game with Map & Stock 1.3.0 and BepInEx 6.0.0-be.793 (Unity 2020.3.49f
 - **[Map & Stock](https://www.nexusmods.com/nivalisnights/mods/84)** must be installed first. It is not included.
 - **BepInEx 6 for Unity IL2CPP**, installed for the game. This addon is not for the Mono loader.
 
-Can be installed together with Map & Stock - Compatibility Patch; they change different parts of Map & Stock. This is an optional UI addon, not a fix for Map & Stock loading crashes.
+Can be installed together with **[Map & Stock - Compatibility Patch](https://www.nexusmods.com/nivalisnights/mods/207)**; they change different parts of Map & Stock. This is an optional UI addon, not a fix for Map & Stock loading crashes.
 
 ## Install
 
@@ -40,21 +40,24 @@ Open Map & Stock using its own controls (F8 by default). From either tab, hold *
 
 ## Settings
 
-After the first launch, close the game, then open `BepInEx\config\wisdawn.nivalis.mapandstock.ux.cfg` and restart the game after editing. The search options are in section `Search`, the visual options in section `Visual`.
+After the first launch, close the game, then open `BepInEx\config\wisdawn.nivalis.mapandstock.ux.cfg` and restart the game after editing.
 
-| Setting | Default | What to change |
-|---|---|---|
-| `EnableFreshSearchShortcut` | `true` | Set to `false` to disable the fresh-search shortcut. |
-| `EnableClickToClear` | `true` | Set to `false` to stop clicks from clearing existing queries. |
-| `SearchKey` | `Auto` | Leave for layout detection, or use a physical key name such as `F` or `U`. Hold Ctrl with the chosen key. |
-| `EnableHeaderLayoutFix` | `true` | Set to `false` to restore Map & Stock's original gold header ornament. |
-| `HideUnnamedItems` | `true` | Set to `false` to show the blank-named Market rows again. |
+**Section `Search`:**
+
+- `EnableFreshSearchShortcut` (default `true`): set to `false` to disable the fresh-search shortcut.
+- `EnableClickToClear` (default `true`): set to `false` to stop clicks from clearing existing queries.
+- `SearchKey` (default `Auto`): leave for layout detection, or set a physical key name such as `F` or `U` (paired with Ctrl).
+
+**Section `Visual`:**
+
+- `EnableHeaderLayoutFix` (default `true`): set to `false` to restore Map & Stock's original gold header ornament.
+- `HideUnnamedItems` (default `true`): set to `false` to show the blank-named Market rows again.
 
 Invalid key names fall back to `Auto` with a warning in the BepInEx log. Every module can be disabled independently without removing the DLL.
 
 ## Compatibility and help
 
-- **Use one search addon at a time:** Market Search also changes Map & Stock's search, and using both together is untested.
+- **Use one search addon at a time:** avoid combining with other addons that modify Map & Stock's search controls.
 - **Shortcut not working?** Open Map & Stock first, check that the shortcut is enabled, and try `SearchKey = F` with a restart.
 - **No effect?** Check that Map & Stock is installed and look in `BepInEx\LogOutput.log` for this addon's load message or a `did not patch` warning. Missing or renamed Map & Stock members can prevent a module from patching; other modules keep working.
 - **Header looks plain or still overlaps:** the 1.1.0 change intentionally removes the gold ornament. Check the log for `HeaderLayoutFix flat title bar:` lines; set `EnableHeaderLayoutFix = false` to compare with the original.

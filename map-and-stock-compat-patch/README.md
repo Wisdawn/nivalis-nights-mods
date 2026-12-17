@@ -4,7 +4,7 @@
 
 **Requires Map & Stock and BepInEx 6 for Unity IL2CPP (Windows x64).** It is a companion, not a replacement, and adds no search controls (see Map & Stock - UX Enhancements for those).
 
-Version 1.1.0. Startup-verified with Map & Stock 1.3.0, BepInEx 6.0.0-be.793 (Unity 2020.3.49f1) on Nivalis Nights Update #12, build 27285797. In-game verification status for this release is recorded in the project's verification notes; a later game or Map & Stock update may need a new release.
+Version 1.1.0. Tested in-game with Map & Stock 1.3.0 and BepInEx 6.0.0-be.793 (Unity 2020.3.49f1) on *Nivalis Nights* Update #12 (build 27285797). Older game builds are untested with 1.1.0; a later game or Map & Stock update may need a new release.
 
 ## What it fixes
 
@@ -52,7 +52,7 @@ Close the game. To remove, delete the `BepInEx\plugins\MapAndStockCompatPatch\` 
 
 ## Build from source
 
-Install a .NET SDK that supports `net6.0`. In the repository root, copy `Directory.Build.props.example` to `Directory.Build.props` and set `GameDir` to your game installation; the BepInEx core and generated interop assemblies must exist there. Run `dotnet build -c Release` inside `map-and-stock-compat-patch`. The project references `StockMarket.dll` at compile time only (`Private=false`) for the `Commodity` type name; it is not copied to the output and the built assembly does not reference the parent mod.
+Install a .NET SDK that supports `net6.0`. In the repository root, copy `Directory.Build.props.example` to `Directory.Build.props` and set `GameDir` to your game installation; the BepInEx core and generated interop assemblies must exist there. Run `dotnet build -c Release` inside `map-and-stock-compat-patch`. All parent-mod access uses reflection and Mono.Cecil, so `StockMarket.dll` is not required at compile time.
 
 ## Release packaging
 

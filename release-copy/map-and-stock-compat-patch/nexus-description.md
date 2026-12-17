@@ -11,9 +11,9 @@ Restores Map & Stock compatibility with recent Nivalis Nights updates by fixing 
 - **[Map & Stock](https://www.nexusmods.com/nivalisnights/mods/84)**, installed first. This patch is a companion, not a replacement.
 - **[BepInEx 6](https://github.com/BepInEx/BepInEx) for Unity IL2CPP, Windows x64**, set up for the game.
 
-Tested in-game with Map & Stock 1.3.0, BepInEx 6.0.0-be.793 (Unity 2020.3.49f1), on Nivalis Nights Update #12, build 27285797, with Map & Stock - UX Enhancements 1.0.0 installed alongside: market data loads again, with prices, price history charts, best buy and best sell, filters, favorites, Trade Map vendor markers, vendor inventory and route generation. Older game builds are not tested with 1.1.0. A later game or Map & Stock update may need a new release.
+Tested in-game with Map & Stock 1.3.0, BepInEx 6.0.0-be.793 (Unity 2020.3.49f1), on Nivalis Nights Update #12, build 27285797, with [Map & Stock - UX Enhancements](https://www.nexusmods.com/nivalisnights/mods/208) 1.0.0 / 1.1.0 installed alongside: market data loads again, with prices, price history charts, best buy and best sell, filters, favorites, Trade Map vendor markers, vendor inventory and route generation. Older game builds are not tested with 1.1.0. A later game or Map & Stock update may need a new release.
 
-Can be installed together with Map & Stock - UX Enhancements; they change different parts of Map & Stock.
+Can be installed together with **[Map & Stock - UX Enhancements](https://www.nexusmods.com/nivalisnights/mods/208)**; they change different parts of Map & Stock.
 
 ## Install and use
 
@@ -37,7 +37,7 @@ Known limitations: no percentage is shown for market events; the residual half-e
 
 Look in `BepInEx\LogOutput.log`:
 
-- `Map & Stock Compat Patch 1.1.0 loaded: ObjectTag=..., TimedStock=..., SupplyIcon=...` summarises the three modules.
+- `Map & Stock Compat Patch 1.1.0 loaded: ObjectTag=..., TimedStock=..., SupplyIcon=...` summarizes the three modules.
 - Per-module lines ending in `APPLIED` (for example `TimedStock APPLIED (replaced 2 ApplyTimedStock call site(s) ...)`) confirm the redirects were installed. This does not by itself prove every Map & Stock feature works.
 - `NOT_NEEDED (...)` means the parent mod or game no longer needs that module; `UNSUPPORTED (...)` / `FAILED (...)` include the reason. `Could not inspect StockMarket.dll with Mono.Cecil` means the parent checks were unavailable and no module was forced on.
 - Advanced switches: `BepInEx\config\wisdawn.nivalis.mapandstock.compat.cfg`, section `Modules`: `EnableObjectTagFix`, `EnableTimedStockFix`, `EnableSupplyIconFix` (default all `true`).
@@ -49,7 +49,7 @@ If market data still does not load, check the requirements and install path, the
 ### 1.1.0
 
 - Added compatibility with the revised timed-stock and market-event systems in Nivalis Nights Update #12.
-- Fixed market initialization failing because `TimedStock.GetPriceModifier` is no longer available. Event labels show `Shortage - N d left` / `Surplus - N d left` without a price percentage.
+- Fixed market initialization failing because `TimedStock.GetPriceModifier` is no longer available. Event labels show `Shortage · N d left` / `Surplus · N d left` without a price percentage.
 - Added supply/surplus icon recovery from `MorningReportWindow` (successor of the removed `SupplyTrendWindow`), when a window is available at overlay build time.
 - Retained the original ObjectTag compatibility workaround (Update #10+).
 - Each workaround now runs independently and skips itself when no longer needed.

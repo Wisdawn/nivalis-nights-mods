@@ -9,7 +9,7 @@
     <Version>1.1.0</Version>
     <AssemblyVersion>1.1.0.0</AssemblyVersion>
     <FileVersion>1.1.0.0</FileVersion>
-    <GameDir Condition="'$(GameDir)' == ''">D:\Games\Nivalis.Nights</GameDir>
+    <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Nivalis Nights</GameDir>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="BepInEx.Core">
@@ -46,12 +46,6 @@
     </Reference>
     <Reference Include="UnityEngine.UI">
       <HintPath>$(GameDir)\BepInEx\interop\UnityEngine.UI.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <!-- Parent mod: compile-time only so the replacement signatures use its Commodity type.
-         Never copied to the build output and never redistributed. -->
-    <Reference Include="StockMarket">
-      <HintPath>$(GameDir)\BepInEx\plugins\StockMarket\StockMarket.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>
